@@ -69,6 +69,7 @@
   // CSS transitions/animations and Web Animations run on the compositor's real clock: pause them and drive currentTime.
   function syncAnimations() {
     for (const a of document.getAnimations()) {
+      if (a.timeline !== document.timeline) continue; // scroll-driven (ScrollTimeline/ViewTimeline): follows the scroll on its own
       const rate = a.playbackRate || 1;
       if (a.playState === 'running') {
         animStart.set(a, now - (a.currentTime ?? 0) / rate);

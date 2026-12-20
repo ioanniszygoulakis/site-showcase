@@ -322,7 +322,7 @@ export async function render(o, outRoot, report) {
       add(file, 'image', 'Full-screen screenshot');
     }
 
-    const base = { W, H, ar: cap.ar, bg: typeof o.background === 'object' ? o.background : 'aurora', url: host };
+    const base = { W, H, ar: cap.ar, bg: o.background ?? 'aurora', url: host };
     const fits = (s) => (s === 'iphone' ? cap.ar < 1 : s === 'macbook' ? cap.ar > 1 : true);
 
     if (o.thumbnails) {
