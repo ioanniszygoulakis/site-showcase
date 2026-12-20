@@ -161,14 +161,15 @@ async function approach(page, y, plan, speed) {
 export async function scan(o) {
   const browser = await launch();
   try {
-    const { page, sweep, max, vw, vh } = await openPage(browser, { ...o, retina: false });
+    const { page, sweep, max, vw, vh } = await openPage(browser, { retina: false, ...o }); // the app's quick preview scan is 1x; the CLI asks for retina
     const sections = [];
     await sleep(1000);
     await sweep();
     for (const y of [0, ...(max > 50 ? await findStops(page) : [])]) {
       await holdAt(page, y, 1.2);
-      const img = await page.screenshot({ type: 'jpeg', quality: 70 });
-      sections.push({ y, thumb: `data:image/jpeg;base64,${img.toString('base64')}` });
+      const type = o.retina ? 'png' : 'jpeg';
+      const img = await page.screenshot(o.retina ? { type } : { type, quality: 70 });
+      sections.push({ y, thumb: `data:image/${type};base64,${img.toString('base64')}` });
     }
     return { sections, max, width: vw, height: vh };
   } finally {
@@ -326,7 +327,7 @@ export async function render(o, outRoot, report) {
     const fits = (s) => (s === 'iphone' ? cap.ar < 1 : s === 'macbook' ? cap.ar > 1 : true);
 
     if (o.thumbnails) {
-      const styles = STYLES.filter(fits);
+      const styles = (o.thumbnails === true ? STYLES : [].concat(o.thumbnails)).filter(fits); // true = every style, or a name/list
       for (const [i, style] of styles.entries()) {
         report(`Thumbnail: ${style}…`, 0.4 + (0.1 * i) / styles.length);
         const [page] = await mockupPages(browser, 1, { ...base, style }, 2);

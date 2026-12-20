@@ -29,10 +29,10 @@ const report = (msg) => console.error(msg);
 if (opts.scan) {
   const { sections, max, width, height } = await scan(opts);
   const host = new URL(opts.url).hostname.replace(/^www\./, '');
-  const dir = path.resolve(opts.out, `${host}-scan`);
+  const dir = path.resolve(opts.out, `${host}-scan-${opts.device}`);
   await fs.mkdir(dir, { recursive: true });
   const list = await Promise.all(sections.map(async ({ y, thumb }, i) => {
-    const file = path.join(dir, `section-${i}-y${y}.jpg`);
+    const file = path.join(dir, `section-${i}-y${y}.${thumb.slice(11, thumb.indexOf(';'))}`);
     await fs.writeFile(file, Buffer.from(thumb.split(',')[1], 'base64'));
     return { index: i, y, file };
   }));
